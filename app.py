@@ -22,6 +22,18 @@ def search_callback():
         st.session_state.search_term, st.session_state.num_tweets
     )
     st.session_state.df = hf.predict_sentiment(st.session_state.df)
+    st.session_state.pop("upload_error", None)
+
+
+def upload_callback():
+    try:
+        st.session_state.df = hf.get_uploaded_tweet_df(
+            st.session_state.uploaded_tweet_csv
+        )
+        st.session_state.df = hf.predict_sentiment(st.session_state.df)
+        st.session_state.pop("upload_error", None)
+    except ValueError as error:
+        st.session_state.upload_error = str(error)
 
 
 with st.sidebar:
@@ -48,6 +60,18 @@ with st.sidebar:
         st.markdown(
             "Note: it may take a while to load the results, especially with large number of tweets"
         )
+
+    with st.form(key="upload_form"):
+        st.subheader("Analyze a CSV")
+        st.file_uploader(
+            "Upload a CSV with a Tweet, text, content, or full_text column",
+            type=["csv"],
+            key="uploaded_tweet_csv",
+        )
+        st.form_submit_button(label="Analyze CSV", on_click=upload_callback)
+
+    if "upload_error" in st.session_state:
+        st.error(st.session_state.upload_error)
 
     st.markdown("[Github link](https://github.com/tmtsmrsl/TwitterSentimentAnalyzer)")
     st.markdown("Created by Timotius Marselo")

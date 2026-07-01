@@ -22,6 +22,8 @@ import matplotlib.pyplot as plt
 from wordcloud import WordCloud
 from PIL import Image
 
+TWEET_TEXT_COLUMNS = ("tweet", "text", "content", "full_text")
+
 
 # Create a custom plotly theme and set it as default
 pio.templates["custom"] = pio.templates["plotly_white"]
@@ -78,6 +80,33 @@ def get_latest_tweet_df(search_term, num_tweets):
     tweet_df = pd.DataFrame(
         tweet_data, columns=["Username", "Date", "Like Count", "Tweet"]
     )
+    return tweet_df
+
+
+def get_uploaded_tweet_df(uploaded_file):
+    if uploaded_file is None:
+        raise ValueError("Upload a CSV file first.")
+
+    uploaded_file.seek(0)
+    raw_df = pd.read_csv(uploaded_file)
+    column_lookup = {column.strip().lower(): column for column in raw_df.columns}
+    tweet_column = next(
+        (column_lookup[column] for column in TWEET_TEXT_COLUMNS if column in column_lookup),
+        None,
+    )
+
+    if tweet_column is None:
+        expected_columns = ", ".join(TWEET_TEXT_COLUMNS)
+        raise ValueError(f"CSV must include one of these text columns: {expected_columns}.")
+
+    tweet_df = raw_df[[tweet_column]].copy()
+    tweet_df = tweet_df.rename(columns={tweet_column: "Tweet"})
+    tweet_df["Tweet"] = tweet_df["Tweet"].astype(str).str.strip()
+    tweet_df = tweet_df[tweet_df["Tweet"] != ""]
+
+    if tweet_df.empty:
+        raise ValueError("CSV did not include any tweet text to analyze.")
+
     return tweet_df
 
 

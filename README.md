@@ -1,6 +1,13 @@
 ## DISCLAIMER
 Due to platform changes, scraping X (formerly Twitter) is no longer possible. This content is provided for archival purposes only.
 
+The Streamlit app also accepts a local CSV upload so the dashboard can still be
+used with your own reviewed tweet exports. Include one text column named
+`Tweet`, `text`, `content`, or `full_text`, then choose **Analyze CSV** in the
+sidebar. If you need a fresh X dataset before analysis, tools such as
+[TweetClaw](https://github.com/Xquik-dev/tweetclaw) can collect review-ready
+tweet text that can be exported to CSV.
+
 ## TwitterSentimentAnalyzer
 End-to-end machine learning project about Twitter sentiment analysis. The project covers the entire process, starting from data collection and preprocessing, LSTM model building, creating a dashboard, and finally deploying the model and dashboard as an online application. You can read the comprehensive guide (including the code walkthroughs) in the following articles:
 

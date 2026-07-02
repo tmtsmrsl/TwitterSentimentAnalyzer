@@ -100,6 +100,7 @@ def get_uploaded_tweet_df(uploaded_file):
         raise ValueError(f"CSV must include one of these text columns: {expected_columns}.")
 
     tweet_df = raw_df[[tweet_column]].copy()
+    tweet_df = tweet_df.dropna(subset=[tweet_column])
     tweet_df = tweet_df.rename(columns={tweet_column: "Tweet"})
     tweet_df["Tweet"] = tweet_df["Tweet"].astype(str).str.strip()
     tweet_df = tweet_df[tweet_df["Tweet"] != ""]
